@@ -6,7 +6,7 @@
 <title>我的十大通用能力探索</title>
 
 <!-- 基本資訊 -->
-<meta name="version" content="3.0">
+<meta name="version" content="3.1">
 <meta name="author" content="莊士勇 Steven">
 <meta name="description" content="從 63 張通用能力卡中，探索你的能力，並排出順序。">
 <meta name="keywords" content="通用能力, 能力強項, 職涯發展, 自我探索, 生涯規劃">
@@ -66,38 +66,35 @@ h1 { font-size: 26px; margin: 0 0 12px; letter-spacing: 1px; }
 .guide strong { color: var(--brand); }
 .guide small { display: block; color: var(--muted); font-size: 15px; margin-top: 4px; }
 
-/* ===== 挑選：牌卡格子（手機兩欄） ===== */
-.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-@media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 820px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+/* ===== 挑選：牌卡清單（手機單欄，一張一句話） ===== */
+.grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 600px) { .grid { grid-template-columns: repeat(2, 1fr); } }
 
 .card {
   position: relative;
-  display: block;
-  width: 100%;
-  text-align: center;
+  display: flex; align-items: center;
+  width: 100%; min-height: 60px;
+  text-align: left;
   font: inherit;
   color: var(--text);
   background: var(--tint);
   border: 2px solid var(--tint);
-  border-top: 6px solid var(--color);
+  border-left: 6px solid var(--color);
   border-radius: 12px;
-  padding: 12px 8px 10px;
+  padding: 12px 40px 12px 12px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform .12s, background .12s;
 }
 .card:active { transform: scale(.97); }
-.card .title { display: block; font-size: 21px; font-weight: 700; color: var(--ink); }
-.card .kw { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
-.kw span { white-space: nowrap; } /* 關鍵字不從中間斷行 */
+.card .kw { display: block; font-size: 17px; font-weight: 600; line-height: 1.5; text-wrap: pretty; }
 .card.selected { background: var(--color); border-color: var(--color); }
-.card.selected .title, .card.selected .kw { color: var(--on); }
+.card.selected .kw { color: var(--on); }
 .card .check {
-  position: absolute; top: 6px; right: 6px;
+  position: absolute; top: 50%; right: 10px; margin-top: -11px;
   width: 22px; height: 22px; border-radius: 50%;
   background: #fff; color: var(--ink);
-  font-size: 14px; font-weight: 700; line-height: 22px;
+  font-size: 14px; font-weight: 700; line-height: 22px; text-align: center;
   display: none;
 }
 .card.selected .check { display: block; }
@@ -118,15 +115,14 @@ h1 { font-size: 26px; margin: 0 0 12px; letter-spacing: 1px; }
 button.rank-item { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .rank { flex: 0 0 30px; font-size: 20px; font-weight: 700; color: var(--muted); text-align: center; }
 .rank-item .body { flex: 1; min-width: 0; }
-.rank-item .title { font-size: 20px; font-weight: 700; color: var(--ink); }
-.rank-item .kw { font-size: 14px; color: var(--muted); }
+.rank-item .cat { font-size: 13px; color: var(--muted); }
+.rank-item .kw { font-size: 17px; font-weight: 600; line-height: 1.5; text-wrap: pretty; }
 .rank-item .undo { font-size: 13px; color: var(--muted); white-space: nowrap; }
 
 /* 前三名：卡片較大、用牌卡淡色當底 */
 .rank-item.top { background: var(--tint); padding: 12px 10px; }
 .rank-item.top .rank { font-size: 24px; color: var(--ink); }
-.rank-item.top .title { font-size: 23px; }
-.rank-item.top .kw { font-size: 15px; }
+.rank-item.top .kw { font-size: 19px; }
 
 /* 還沒排的空格 */
 .slot {
@@ -243,7 +239,7 @@ footer a { color: var(--muted); }
 </div>
 
 <!-- 載入牌卡資料 -->
-<script src="ability-cards.js?v=20261111"></script>
+<script src="ability-cards.js?v=20261218"></script>
 
 <script>
 // ===== 作答進度 =====
@@ -261,10 +257,10 @@ cards.forEach(c => { cardById[c.id] = c; });
 
 // ===== 測驗設定：說明頁文字與指導語 =====
 const INTRO_DESC = '從 63 張能力卡中，<br>找出屬於你的十大能力<br><small>（能力卡對應 UCAN 九大共通職能）</small>';
+const INTRO_SCOPE = '這套卡是各行各業通用的能力，<br>動手、美感等專長沒列出很正常';
 const DEFAULT_MODE = 'want';
 const MODES = {
   want: { html: '請選出你<strong>最想擁有</strong>的能力', text: '請選出你最想擁有的能力' },
-  have: { html: '請選出你<strong>目前擁有</strong>的能力', text: '請選出你目前擁有的能力' },
   best: { html: '請選出你<strong>目前最拿手</strong>的能力', text: '請選出你目前最拿手的能力' }
 };
 const COMMON_SUB = '每個能力的意義，以你的定義為定義。';
@@ -273,7 +269,7 @@ let state = loadState() || newState();
 
 function newState() {
   return {
-    v: 3,
+    v: 4,
     step: 'intro',
     mode: DEFAULT_MODE, // 這次使用的指導語
     deck: shuffle(allIds()), // 打散後的牌卡順序
@@ -299,7 +295,7 @@ function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!s || Date.now() - s.savedAt > EXPIRE_MS) return null;
-    if (s.v !== 3 || !MODES[s.mode]) return null; // 舊版的暫存格式
+    if (s.v !== 4 || !MODES[s.mode]) return null; // 舊版的暫存格式
     if (!s.deck || s.deck.length !== cards.length) return null; // 牌卡資料有更新時重來
     return s;
   } catch (e) { return null; }
@@ -367,6 +363,7 @@ function renderIntro() {
     <div class="intro">
       <p class="desc">${INTRO_DESC}</p>
       <p class="flow">① 挑選 → ② 排序 → ③ 結果</p>
+      <p class="note">${INTRO_SCOPE}</p>
       <p class="note">依照你的感覺選擇，沒有對錯<br>不需填寫個人資料，結果只存在你的手機</p>
       <button type="button" class="btn start-btn" data-mode="${DEFAULT_MODE}">開始：${MODES[DEFAULT_MODE].text}</button>
       <button type="button" class="link-btn" id="more">其他指導語 ▾</button>
@@ -413,7 +410,6 @@ function renderPick() {
     el.className = 'card';
     el.style.cssText = colorStyle(card);
     el.innerHTML = `<span class="check">✓</span>
-      <span class="title">${card.title}</span>
       <span class="kw">${kwHtml(card)}</span>`;
     const sync = () => {
       const on = state.selected.includes(id);
@@ -465,8 +461,10 @@ function rankRow(card, i, tag) {
   const el = document.createElement(tag);
   el.className = 'rank-item' + (i < 3 ? ' top' : '');
   el.style.cssText = colorStyle(card);
+  // 類別只在結果頁（li）顯示；排序時不顯示，避免照類別挑
+  const cat = tag === 'li' ? `<div class="cat">${card.category}</div>` : '';
   el.innerHTML = `<span class="rank">${i + 1}</span>
-    <div class="body"><div class="title">${card.title}</div><div class="kw">${kwHtml(card)}</div></div>`;
+    <div class="body">${cat}<div class="kw">${kwHtml(card)}</div></div>`;
   return el;
 }
 
@@ -524,7 +522,7 @@ function renderSortBody() {
     el.type = 'button';
     el.className = 'card';
     el.style.cssText = colorStyle(card);
-    el.innerHTML = `<span class="title">${card.title}</span><span class="kw">${kwHtml(card)}</span>`;
+    el.innerHTML = `<span class="kw">${kwHtml(card)}</span>`;
     el.onclick = () => {
       state.order[state.order.indexOf(null)] = id;
       saveState();
@@ -623,18 +621,29 @@ function categoryTally() {
 
 // ===== 產生結果圖片（在手機上畫，不經過網路） =====
 function drawResultImage() {
-  const W = 1080, PAD = 60, ROW = 128, TOP_ROW = 156, GAP = 16, DIV = 44, HEAD = 280, FOOT = 120, TALLY = 390; // 各類別張數：9 類排成兩欄共 5 列
+  const W = 1080, PAD = 60, GAP = 16, DIV = 44, HEAD = 280, FOOT = 120, TALLY = 390; // 各類別張數：9 類排成兩欄共 5 列
   const ids = rankedIds();
   const n = ids.length;
+  const font = (size, weight) => `${weight || 400} ${size}px ${getComputedStyle(document.body).fontFamily}`;
+  // 先量每張卡的句子要分幾行，才知道圖片要多高
+  const measure = document.createElement('canvas').getContext('2d');
+  const TEXT_W = W - PAD * 2 - 160;
+  const rows = ids.map((id, i) => {
+    const top = i < 3;
+    const size = top ? 44 : 38;
+    const lineH = top ? 60 : 52;
+    measure.font = font(size, 700);
+    const lines = wrapText(measure, cardById[id].description, TEXT_W);
+    return { top, size, lineH, lines, h: 76 + lines.length * lineH };
+  });
   let H = HEAD + FOOT + TALLY;
-  ids.forEach((id, i) => {
-    H += (i < 3 ? TOP_ROW : ROW) + GAP + (needsDivider(i) ? DIV : 0);
+  rows.forEach((row, i) => {
+    H += row.h + GAP + (needsDivider(i) ? DIV : 0);
   });
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
-  const font = (size, weight) => `${weight || 400} ${size}px ${getComputedStyle(document.body).fontFamily}`;
 
   ctx.fillStyle = '#f6f5f2';
   ctx.fillRect(0, 0, W, H);
@@ -652,8 +661,7 @@ function drawResultImage() {
   let y = HEAD;
   ids.forEach((id, i) => {
     const card = cardById[id];
-    const top = i < 3;
-    const h = top ? TOP_ROW : ROW;
+    const { top, size, lineH, lines, h } = rows[i];
     // 細線
     if (needsDivider(i)) {
       ctx.fillStyle = '#b9b6ae';
@@ -676,14 +684,14 @@ function drawResultImage() {
     ctx.fillStyle = top ? inkOf(card) : '#6b6b6b';
     ctx.font = font(top ? 54 : 44, 700);
     ctx.fillText(String(i + 1), PAD + 70, y + h / 2 + (top ? 19 : 16));
-    // 標題與關鍵字
+    // 類別與句子
     ctx.textAlign = 'left';
-    ctx.fillStyle = inkOf(card);
-    ctx.font = font(top ? 56 : 46, 700);
-    ctx.fillText(card.title, PAD + 130, y + (top ? 70 : 58));
     ctx.fillStyle = '#6b6b6b';
-    ctx.font = font(top ? 32 : 28);
-    ctx.fillText(card.description, PAD + 130, y + (top ? 122 : 102));
+    ctx.font = font(28);
+    ctx.fillText(card.category, PAD + 130, y + 44);
+    ctx.fillStyle = '#2b2b2b';
+    ctx.font = font(size, 700);
+    lines.forEach((line, k) => ctx.fillText(line, PAD + 130, y + 56 + lineH * k + size));
     y += h + GAP;
   });
 
@@ -708,6 +716,17 @@ function drawResultImage() {
   ctx.fillText('© 2025–2026 GCDF全球職涯發展師 莊士勇 Steven 設計', W / 2, H - 70);
   ctx.fillText('shihyungchuang.github.io/skills　｜　stevenchuang.com', W / 2, H - 30);
   return canvas;
+}
+
+// 中文逐字換行；標點不放在行首
+function wrapText(ctx, text, maxWidth) {
+  const lines = [''];
+  for (const ch of text) {
+    const last = lines.length - 1;
+    if (lines[last] && !'，。、？！」'.includes(ch) && ctx.measureText(lines[last] + ch).width > maxWidth) lines.push(ch);
+    else lines[last] += ch;
+  }
+  return lines;
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -774,7 +793,7 @@ function resultText() {
   ids.forEach((id, i) => {
     if (needsDivider(i)) lines.push('');
     const card = cardById[id];
-    lines.push(`${i + 1}. ${card.title}：${card.description}`);
+    lines.push(`${i + 1}. ${card.description}（${card.category}）`);
   });
   lines.push('', '各類別張數：', categoryTally().map(([cat, count]) => `${cat} ${count}`).join('、'));
   lines.push('', location.origin + location.pathname, SIGNATURE, 'stevenchuang.com');
